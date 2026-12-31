@@ -1,0 +1,15 @@
+<launch>
+    <!-- launch/run.launch without RViz, with the settings of one dataset, plus the recorder. -->
+    <arg name="settings"/>
+    <arg name="gps_topic" default="odometry/gpsz"/>
+    <arg name="loop" default="true"/>
+
+    <rosparam file="$(find lio_sam)/config/params.yaml" command="load"/>
+    <rosparam file="$(arg settings)" command="load"/>
+    <param name="lio_sam/gpsTopic" type="string" value="$(arg gps_topic)"/>
+    <param name="lio_sam/loopClosureEnableFlag" type="bool" value="$(arg loop)"/>
+
+    <include file="$(find lio_sam)/launch/include/module_loam.launch"/>
+    <include file="$(find lio_sam)/launch/include/module_robot_state_publisher.launch"/>
+    <include file="$(find lio_sam)/launch/include/module_navsat.launch"/>
+</launch>
