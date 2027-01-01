@@ -1,0 +1,25 @@
+# LIO-SAM headless demo, on top of the unchanged image of the repository's own Dockerfile (Kinetic, GTSAM 4.0.3).
+#
+#   docker build -t liosam-kinetic-xenial .
+#   docker build -f docker/Dockerfile.demo -t lio-sam:demo docker
+#   docker run --rm -v <data>:/data:ro -v <out>:/out lio-sam:demo
+#
+# <data> holds campus_small_dataset.bag, from the dataset folder linked in README.md. <out> must be writable by uid 1000.
+# The default plays the bag at 1x three times (LIO-odom, LIO-GPS, LIO-SAM; about 22 minutes) and ends with
+# "[demo] RESULT: PASS" or "FAIL". Options (-e): CONFIGS="odom gps sam", REPEATS=1, RATE=1.
+# CPU only; tested with --cpus=3. With other bags no PASS or FAIL is printed.
+#
+# The Dockerfile in the root clones the master branch from GitHub, so the image contains that commit and not the files of
+# this folder. The demo prints the commit. Build with --no-cache to get a newer master.
+ARG BASE=liosam-kinetic-xenial
+FROM ${BASE}
+
+COPY demo /opt/demo
+# The upstream image builds the workspace in /root: let an ordinary user read it.
+RUN chmod a+rx /root && chmod -R a+rX /opt/demo \
+    && useradd -m -u 1000 lio && mkdir -p /out && chown lio /out
+
+ENV PYTHONUNBUFFERED=1 ROSCONSOLE_STDOUT_LINE_BUFFERED=1 OUT_DIR=/out
+USER lio
+WORKDIR /home/lio
+CMD ["/bin/bash", "/opt/demo/run_demo.sh"]
